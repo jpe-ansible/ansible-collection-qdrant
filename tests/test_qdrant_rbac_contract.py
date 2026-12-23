@@ -34,6 +34,7 @@ TRUSTED = "agent_memories"
 SHARED = "agent_memories_shared"
 SCRATCH = "agent_scratch_untrusted"
 
+
 def _load_yaml(path: Path) -> dict[str, Any]:
     loaded = yaml.safe_load(path.read_text())
     assert isinstance(loaded, dict), f"{path} is not a mapping"
@@ -155,7 +156,8 @@ def test_memory_mcp_scope_is_read_write_on_the_trusted_collection_only() -> None
     access = _resolve(defaults["qdrant_docker_memory_mcp_access"], defaults)
     assert access == [{"collection": TRUSTED, "access": "rw"}]
     token = _plugin().qdrant_jwt("test-api-key", access)
-    _, payload, signature_ok = _decode(token, "test-api-key")
+    header, payload, signature_ok = _decode(token, "test-api-key")
+    assert header == {"alg": "HS256", "typ": "JWT"}
     assert signature_ok
     assert payload == {"access": [{"collection": TRUSTED, "access": "rw"}]}
 
