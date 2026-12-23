@@ -12,6 +12,44 @@ the API key invalidates every token minted from it.
 
 from __future__ import annotations
 
+DOCUMENTATION = r"""
+name: qdrant_jwt
+author:
+  - jpe-ansible maintainers
+version_added: "0.1.0"
+short_description: Sign a Qdrant access token for named collections
+description:
+  - "Returns a JWT, signed with the Qdrant API key, that reaches only the collections it names."
+  - "An empty or malformed access list is an error, because Qdrant gives a token without that claim full access."
+positional: access
+options:
+  _input:
+    description:
+      - "The Qdrant API key."
+    type: str
+    required: true
+  access:
+    description:
+      - "The collections, each with an access of V(r) or V(rw)."
+    type: list
+    elements: dict
+    required: true
+"""
+
+EXAMPLES = r"""
+- name: Sign a token that can only read one collection
+  ansible.builtin.set_fact:
+    reader_token: "{{ qdrant_api_key | jacobpevans.qdrant.qdrant_jwt([{'collection': 'notes', 'access': 'r'}]) }}"
+  no_log: true
+"""
+
+RETURN = r"""
+_value:
+  description:
+    - "The signed token."
+  type: str
+"""
+
 import base64
 import hashlib
 import hmac

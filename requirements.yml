@@ -1,0 +1,10 @@
+---
+collections:
+  # The docker_engine role that qdrant_docker depends on.
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+  - name: community.docker
+    version: "5.4.2"
+  - name: community.hashi_vault
+    version: "7.1.0"

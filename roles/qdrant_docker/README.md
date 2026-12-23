@@ -2,6 +2,18 @@
 
 Deploys Qdrant as a Docker container and manages its persistent storage.
 
+## Usage
+
+The caller sets `qdrant_docker_http_port`, `qdrant_docker_grpc_port` and
+`qdrant_docker_api_key`; every other variable has a default in
+[defaults/main.yml](defaults/main.yml).
+
+```yaml
+- hosts: vector_store
+  roles:
+    - role: jacobpevans.qdrant.qdrant_docker
+```
+
 ## Restoring a pre-upgrade snapshot
 
 Full-storage snapshots are stored in `qdrant_docker_snapshots_dir` on the host
