@@ -39,8 +39,10 @@
   become: false
   vars:
     ansible_become: false
-    qdrant_docker_untrusted_jwt: "{{ qdrant_docker_api_key | qdrant_jwt(qdrant_docker_untrusted_access) }}"
-    qdrant_docker_memory_mcp_jwt: "{{ qdrant_docker_api_key | qdrant_jwt(qdrant_docker_memory_mcp_access) }}"
+    qdrant_docker_untrusted_jwt: >-
+      {{ qdrant_docker_api_key | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_untrusted_access) }}
+    qdrant_docker_memory_mcp_jwt: >-
+      {{ qdrant_docker_api_key | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_memory_mcp_access) }}
   no_log: true
   block:
     - name: Log in with the converge identity

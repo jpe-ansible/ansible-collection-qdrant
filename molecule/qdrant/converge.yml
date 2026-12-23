@@ -82,10 +82,10 @@
       ansible.builtin.set_fact:
         qdrant_docker_memory_round_trip_jwt: >-
           {{ qdrant_docker_molecule_api_key
-             | qdrant_jwt(qdrant_docker_memory_mcp_access) }}
+             | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_memory_mcp_access) }}
         qdrant_docker_untrusted_round_trip_jwt: >-
           {{ qdrant_docker_molecule_api_key
-             | qdrant_jwt(qdrant_docker_untrusted_access) }}
+             | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_untrusted_access) }}
         qdrant_docker_round_trip_point_id: "{{ inventory_hostname | to_uuid }}"
       no_log: true
 

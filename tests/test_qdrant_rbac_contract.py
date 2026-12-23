@@ -2,7 +2,7 @@
 
 Three things must hold together, and none is visible to ansible-lint:
 
-  1. Administrative consumers read the same key, while memory MCP gets a
+  1. The role reads its key from one secret field, while memory MCP gets a
      collection-scoped JWT.
   2. The collection set is exact: one trusted, one untrusted read-only, one
      untrusted read-write.
@@ -27,19 +27,12 @@ import jinja2
 import pytest
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent
 ROLES = REPO_ROOT / "roles"
 
 TRUSTED = "agent_memories"
 SHARED = "agent_memories_shared"
 SCRATCH = "agent_scratch_untrusted"
-
-KEY_CONSUMERS = [
-    ("qdrant_docker", "qdrant_docker_api_key"),
-    ("llamaindex", "llamaindex_qdrant_api_key"),
-    ("agentgateway_docker", "agentgateway_docker_qdrant_api_key"),
-]
-
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     loaded = yaml.safe_load(path.read_text())
@@ -70,7 +63,7 @@ def _resolve(value: Any, context: dict[str, Any]) -> Any:
 
 def _plugin() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        "qdrant_jwt", ROLES / "qdrant_docker" / "filter_plugins" / "qdrant_jwt.py"
+        "qdrant_jwt", REPO_ROOT / "plugins" / "filter" / "qdrant_jwt.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -99,32 +92,11 @@ def _decode(token: str, key: str) -> tuple[dict[str, Any], dict[str, Any], bool]
     )
 
 
-@pytest.mark.parametrize(("role", "variable"), KEY_CONSUMERS)
-def test_key_consumer_reads_the_one_secret_field(role: str, variable: str) -> None:
-    expression = _defaults(role)[variable]
-    assert isinstance(expression, str)
-    expression = expression.replace('"', "'")
+def test_the_key_comes_from_the_one_secret_field() -> None:
+    expression = _defaults("qdrant_docker")["qdrant_docker_api_key"].replace('"', "'")
     assert "bao_local_llm_secrets" in expression
     assert "['QDRANT_API_KEY']" in expression
-    assert "lookup(" not in expression, f"{role}.{variable} must not read a second source"
-
-
-def test_the_one_secret_field_is_fetched_exactly_once() -> None:
-    domains = _load_yaml(REPO_ROOT / "inventory" / "group_vars" / "all" / "openbao_secrets" / "10-domains-identities.yml")
-    local_llm = next(d for d in domains["_openbao_secrets_static_domains_identities"] if d["name"] == "local-llm")
-    paths = [
-        p if isinstance(p, str) else p.get("path")
-        for p in local_llm["paths"]
-        if isinstance(p, str) or p.get("path") is not None
-    ]
-    assert paths.count("ai/qdrant") == 1
-
-
-def test_memory_mcp_secret_path_is_optional_until_published() -> None:
-    domains = _load_yaml(REPO_ROOT / "inventory" / "group_vars" / "all" / "openbao_secrets" / "10-domains-identities.yml")
-    local_llm = next(d for d in domains["_openbao_secrets_static_domains_identities"] if d["name"] == "local-llm")
-    scoped_paths = [p for p in local_llm["paths"] if isinstance(p, dict) and p.get("path") == "ai/mcp/qdrant"]
-    assert scoped_paths == [{"path": "ai/mcp/qdrant", "optional": True}]
+    assert "lookup(" not in expression, "the key must not have a second source"
 
 
 def _render_config(enabled: bool) -> dict[str, Any]:
@@ -176,30 +148,6 @@ def test_collection_names_are_exact() -> None:
     assert resolved["qdrant_docker_scratch_collection"] == SCRATCH
     # What the role creates: the untrusted pair, never the trusted collection.
     assert resolved["qdrant_docker_untrusted_collections"] == [SHARED, SCRATCH]
-
-
-def test_memory_sidecar_writes_the_trusted_collection() -> None:
-    defaults = _defaults("agentgateway_docker")
-    assert defaults["agentgateway_docker_qdrant_mcp_collection"] == TRUSTED
-    expression = defaults["agentgateway_docker_qdrant_memory_mcp_api_key"]
-    assert "qdrant_docker_memory_mcp_jwt" in expression
-    assert "QDRANT_MEMORY_MCP_JWT" in expression
-    assert "QDRANT_API_KEY" not in expression
-    compose = (ROLES / "agentgateway_docker" / "templates" / "docker-compose.yml.j2").read_text()
-    assert 'QDRANT_API_KEY: "{{ agentgateway_docker_qdrant_memory_mcp_api_key }}"' in compose
-    assert 'QDRANT_READ_ONLY: "true"' not in compose
-    # The /memory route renders while `memory` is in the MCP catalog, whose
-    # entry is gated on the memory key.
-    catalog = (ROLES / "agentgateway_docker" / "defaults" / "main" / "18-mcp-catalog.yml").read_text()
-    assert "agentgateway_docker_qdrant_memory_mcp_api_key | length > 0" in catalog
-
-
-def test_shared_sidecar_cache_exists_for_either_qdrant_consumer() -> None:
-    compose = (ROLES / "agentgateway_docker" / "templates" / "docker-compose.yml.j2").read_text()
-    volume_gate = compose.rsplit("{% if", 1)[-1].split("{% endif %}", 1)[0]
-    assert "agentgateway_docker_qdrant_memory_mcp_api_key | length > 0" in volume_gate
-    assert "agentgateway_docker_qdrant_api_key | length > 0" in volume_gate
-    assert "volumes:\n  mcp_qdrant_cache:" in volume_gate
 
 
 def test_memory_mcp_scope_is_read_write_on_the_trusted_collection_only() -> None:
