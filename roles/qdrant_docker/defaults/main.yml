@@ -64,4 +64,3 @@ qdrant_docker_bao_secret_id: >-
   {{ lookup('env', 'CONVERGE_SECRET_ID')
      | default(lookup('env', 'OPENBAO_APPROLE_ANSIBLE_SECRET_ID'), true) }}
 qdrant_docker_bao_validate_certs: true
-qdrant_docker_example_address: "10.98.76.54"
