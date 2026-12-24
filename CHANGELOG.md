@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* **agent:** qwen-code-local run j-d9a9305f92abdcf4 ([31e680d](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/31e680d181db388a862c92276741952eb5a6e1f8))
+* describe the arguments of qdrant_docker ([#5](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/5)) ([31e680d](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/31e680d181db388a862c92276741952eb5a6e1f8))
+
 ## 0.1.0 (2026-12-23)
 
 
