@@ -21,6 +21,8 @@ tags:
   - docker
 repository: https://github.com/jpe-ansible/ansible-collection-qdrant
 issues: https://github.com/jpe-ansible/ansible-collection-qdrant/issues
+documentation: https://github.com/jpe-ansible/ansible-collection-qdrant
+homepage: https://github.com/jpe-ansible/ansible-collection-qdrant
 build_ignore:
   - "*.tar.gz"
   - .DS_Store
