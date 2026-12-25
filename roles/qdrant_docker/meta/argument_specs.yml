@@ -10,6 +10,9 @@ argument_specs:
         collection-scoped access tokens to the secret store.
       - Before replacing the image of a running container, creates and verifies
         a full-storage snapshot.
+      - >-
+        Not checked at the start, because the value comes from the inventory or
+        the run: qdrant_docker_api_key and qdrant_docker_bao_addr.
     options:
       qdrant_docker_image:
         type: str
@@ -29,11 +32,13 @@ argument_specs:
           configuration, and the storage and snapshot directories.
       qdrant_docker_storage_dir:
         type: path
+        default: "{{ qdrant_docker_data_dir }}/storage"
         description: >-
           The host directory that holds the Qdrant data; the role derives it by
           appending a storage directory name to the data directory.
       qdrant_docker_snapshots_dir:
         type: path
+        default: "{{ qdrant_docker_data_dir }}/snapshots"
         description: >-
           The host directory that holds full-storage snapshots; the role derives
           it by appending a snapshots directory name to the data directory.
@@ -59,13 +64,6 @@ argument_specs:
         description: >-
           What to do when the container is stopped and its image would change;
           skip deploys without a snapshot, fail refuses the deployment.
-      qdrant_docker_api_key:
-        type: str
-        no_log: true
-        description: >-
-          The administrative API key the role sends in request headers and gives
-          to the container; the role derives it from the QDRANT_API_KEY entry of
-          the bao_local_llm_secrets variable and requires that entry.
       qdrant_docker_storage_driver:
         type: str
         default: fuse-overlayfs
@@ -88,6 +86,9 @@ argument_specs:
       qdrant_docker_untrusted_collections:
         type: list
         elements: str
+        default:
+          - "{{ qdrant_docker_shared_collection }}"
+          - "{{ qdrant_docker_scratch_collection }}"
         description: >-
           The collections the role creates with the trusted collection's vector
           parameters when they are absent; the role derives it from the shared
@@ -95,6 +96,11 @@ argument_specs:
       qdrant_docker_untrusted_access:
         type: list
         elements: dict
+        default:
+          - collection: "{{ qdrant_docker_shared_collection }}"
+            access: r
+          - collection: "{{ qdrant_docker_scratch_collection }}"
+            access: rw
         description: >-
           The collection-level grants carried by the untrusted-tier token; the
           role derives them as read-only on the shared collection and
@@ -102,6 +108,9 @@ argument_specs:
       qdrant_docker_memory_mcp_access:
         type: list
         elements: dict
+        default:
+          - collection: "{{ qdrant_docker_trusted_collection }}"
+            access: rw
         description: >-
           The single read-write grant on the trusted collection carried by the
           memory sidecar's token.
@@ -143,26 +152,16 @@ argument_specs:
         type: str
         default: QDRANT_MEMORY_MCP_JWT
         description: The field within that secret that holds the memory sidecar's token.
-      qdrant_docker_bao_addr:
-        type: str
-        description: >-
-          The address of the secret store the role logs into to publish the
-          tokens; the role derives it from a fact set on the controller host,
-          falling back to the BAO_ADDR environment variable.
       qdrant_docker_bao_role_id:
         type: str
+        default: ""
         no_log: true
-        description: >-
-          The login identity of the secret store used when publishing tokens;
-          the role derives it from the CONVERGE_ROLE_ID environment variable,
-          falling back to OPENBAO_APPROLE_ANSIBLE_ROLE_ID.
+        description: The secret-store login identity to use when publishing scoped tokens.
       qdrant_docker_bao_secret_id:
         type: str
+        default: ""
         no_log: true
-        description: >-
-          The secret that completes the login identity; the role derives it from
-          the CONVERGE_SECRET_ID environment variable, falling back to
-          OPENBAO_APPROLE_ANSIBLE_SECRET_ID.
+        description: The secret that completes the login identity for scoped token publishing.
       qdrant_docker_bao_validate_certs:
         type: bool
         default: true

@@ -53,14 +53,9 @@ qdrant_docker_publish_memory_mcp_jwt: false
 qdrant_docker_memory_mcp_jwt_kv_mount: secret
 qdrant_docker_memory_mcp_jwt_kv_path: ai/mcp/qdrant
 qdrant_docker_memory_mcp_jwt_field: QDRANT_MEMORY_MCP_JWT
-# Shared converge identity (same env names as hindsight_bank_dr).
+# Secret-store publishing settings; credentials come from the inventory.
 qdrant_docker_bao_addr: >-
-  {{ hostvars['localhost'].openbao_secrets_active_addr | default('', true)
-     or lookup('env', 'BAO_ADDR') }}
-qdrant_docker_bao_role_id: >-
-  {{ lookup('env', 'CONVERGE_ROLE_ID')
-     | default(lookup('env', 'OPENBAO_APPROLE_ANSIBLE_ROLE_ID'), true) }}
-qdrant_docker_bao_secret_id: >-
-  {{ lookup('env', 'CONVERGE_SECRET_ID')
-     | default(lookup('env', 'OPENBAO_APPROLE_ANSIBLE_SECRET_ID'), true) }}
+  {{ hostvars['localhost'].openbao_secrets_active_addr | default('', true) }}
+qdrant_docker_bao_role_id: ""
+qdrant_docker_bao_secret_id: ""
 qdrant_docker_bao_validate_certs: true

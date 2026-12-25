@@ -4,9 +4,13 @@ Deploys Qdrant as a Docker container and manages its persistent storage.
 
 ## Usage
 
-The caller sets `qdrant_docker_http_port`, `qdrant_docker_grpc_port` and
-`qdrant_docker_api_key`; every other variable has a default in
-[defaults/main.yml](defaults/main.yml).
+Set `qdrant_docker_http_port` and `qdrant_docker_grpc_port` in the inventory.
+The API key defaults to the `QDRANT_API_KEY` entry in
+`bao_local_llm_secrets`; set `qdrant_docker_api_key` directly to override it.
+When publishing scoped tokens, set `qdrant_docker_bao_role_id` and
+`qdrant_docker_bao_secret_id` in the inventory. Set
+`qdrant_docker_bao_addr` if the `openbao_secrets_active_addr` fact on
+`localhost` is unavailable; otherwise the address defaults to that fact.
 
 ```yaml
 - hosts: vector_store
