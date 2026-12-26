@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* meet the Ansible collection requirements ([#8](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/8)) ([e676eff](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/e676effd449fe893633626eca77b8e94faee11e8))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
