@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.1...0.3.2) (2026-12-27)
+
+
+### Performance
+
+* **ci:** run Ansible lint once ([#12](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/12)) ([f69ab7e](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/f69ab7eb5c146d734ae4290ceef948fb5b482d55))
+
 ## [0.3.1](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.0...0.3.1) (2026-12-27)
 
 
