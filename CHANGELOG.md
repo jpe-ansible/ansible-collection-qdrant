@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.0...0.3.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* tag releases without a prefix ([#10](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/10)) ([f43d594](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/f43d594e14e4db3135ed985036e1d87b0c1b4de0))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
