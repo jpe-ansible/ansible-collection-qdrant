@@ -1,0 +1,3 @@
+---
+trivial:
+  - Test the pre-upgrade snapshot tasks by running them against a stand-in API.

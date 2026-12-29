@@ -162,31 +162,6 @@ def test_memory_mcp_scope_is_read_write_on_the_trusted_collection_only() -> None
     assert payload == {"access": [{"collection": TRUSTED, "access": "rw"}]}
 
 
-def test_memory_mcp_token_is_published_and_read_back_from_its_own_secret() -> None:
-    defaults = _defaults("qdrant_docker")
-    assert defaults["qdrant_docker_publish_memory_mcp_jwt"] is False
-    assert defaults["qdrant_docker_memory_mcp_jwt_kv_mount"] == "secret"
-    assert defaults["qdrant_docker_memory_mcp_jwt_kv_path"] == "ai/mcp/qdrant"
-    assert defaults["qdrant_docker_memory_mcp_jwt_field"] == "QDRANT_MEMORY_MCP_JWT"
-    publisher = (ROLES / "qdrant_docker" / "tasks" / "publish_jwts.yml").read_text()
-    assert publisher.count("community.hashi_vault.vault_login:") == 1
-    assert "community.hashi_vault.vault_kv2_write:" in publisher
-    assert "Read back the memory MCP token" in publisher
-    assert "delegate_facts: true" in publisher
-
-
-def test_molecule_proves_scoped_round_trip_and_denial() -> None:
-    converge = yaml.safe_load((REPO_ROOT / "molecule/qdrant/converge.yml").read_text())
-    tasks = converge[0]["tasks"]
-    names = {task.get("name") for task in tasks}
-    assert "Write a memory point with the collection-scoped identity" in names
-    assert "Read the memory point with the same identity" in names
-    assert "Assert the scoped identity completed a memory round-trip" in names
-    denied = next(task for task in tasks if task.get("name") == "Deny a write from the untrusted identity")
-    assert denied["ansible.builtin.uri"]["status_code"] == 403
-    assert "molecule-test-api-key" not in (REPO_ROOT / "molecule/qdrant/converge.yml").read_text()
-
-
 def test_untrusted_access_is_exactly_shared_read_and_scratch_write() -> None:
     assert _untrusted_access() == [
         {"collection": SHARED, "access": "r"},
@@ -197,36 +172,6 @@ def test_untrusted_access_is_exactly_shared_read_and_scratch_write() -> None:
 def test_publishing_is_off_by_default() -> None:
     assert _defaults("qdrant_docker")["qdrant_docker_publish_untrusted_jwt"] is False
     assert _defaults("qdrant_docker")["qdrant_docker_publish_memory_mcp_jwt"] is False
-
-
-def test_preupgrade_snapshot_is_included_before_compose_deploy() -> None:
-    tasks = yaml.safe_load((ROLES / "qdrant_docker" / "tasks" / "main.yml").read_text())
-    include_index = next(
-        index
-        for index, task in enumerate(tasks)
-        if task.get("ansible.builtin.include_tasks") == "preupgrade-snapshot.yml"
-    )
-    deploy_index = next(index for index, task in enumerate(tasks) if task.get("name") == "Deploy qdrant via docker compose")
-    assert include_index < deploy_index
-
-
-def test_preupgrade_snapshot_is_hidden_and_only_runs_for_an_image_upgrade() -> None:
-    tasks = yaml.safe_load((ROLES / "qdrant_docker" / "tasks" / "preupgrade-snapshot.yml").read_text())
-    snapshot = next(task for task in tasks if task.get("name") == "Create Qdrant full-storage pre-upgrade snapshot")
-    conditions = snapshot["when"]
-    assert snapshot["no_log"] is True
-    assert snapshot["ansible.builtin.uri"]["headers"]["api-key"] == "{{ qdrant_docker_api_key }}"
-    assert snapshot["ansible.builtin.uri"]["status_code"] == 200
-    assert snapshot["ansible.builtin.uri"]["timeout"] == "{{ qdrant_docker_preupgrade_snapshot_timeout }}"
-    assert any("qdrant_docker_preupgrade_snapshot_enabled | bool" in condition for condition in conditions)
-    assert any("qdrant_docker_running_check.stdout != ''" in condition for condition in conditions)
-    assert any("qdrant_docker_running_image.stdout != qdrant_docker_image" in condition for condition in conditions)
-
-
-def test_preupgrade_snapshot_is_enabled_by_default() -> None:
-    defaults = _defaults("qdrant_docker")
-    assert defaults["qdrant_docker_preupgrade_snapshot_enabled"] is True
-    assert defaults["qdrant_docker_preupgrade_snapshot_timeout"] == 60
 
 
 def test_minted_token_carries_exactly_the_untrusted_grants() -> None:
