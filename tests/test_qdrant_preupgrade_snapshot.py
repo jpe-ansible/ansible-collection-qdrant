@@ -105,6 +105,16 @@ def test_the_snapshot_precedes_the_deployment() -> None:
     assert steps.index("preupgrade-snapshot.yml") < steps.index("Deploy qdrant via docker compose")
 
 
+def test_role_readme_documents_full_storage_restore_and_root_links_it() -> None:
+    role_readme = (TASKS.parent / "README.md").read_text()
+    root_readme = (TASKS.parents[2] / "README.md").read_text()
+    assert "## Restoring a pre-upgrade snapshot" in role_readme
+    assert "GET /snapshots" in role_readme
+    assert "--storage-snapshot <path>" in role_readme
+    assert "snapshot recover API" in role_readme
+    assert "[`qdrant_docker`](roles/qdrant_docker/README.md)" in root_readme
+
+
 def test_every_task_with_the_admin_key_hides_its_output() -> None:
     for task in yaml.safe_load((TASKS / "preupgrade-snapshot.yml").read_text()):
         if "qdrant_docker_api_key" in yaml.safe_dump(task):
