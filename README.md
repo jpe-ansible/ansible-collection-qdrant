@@ -2,11 +2,13 @@
 
 Ansible collection that deploys the Qdrant vector database in Docker, with scoped access tokens and a snapshot before each upgrade.
 
-## Roles
+## Supported systems
 
-| Role | Purpose |
-| --- | --- |
-| [`qdrant_docker`](roles/qdrant_docker/README.md) | Deploys Qdrant with Docker Compose, creates its collections and publishes the scoped tokens. |
+| Role | Purpose | Systems |
+| --- | --- | --- |
+| [`qdrant_docker`](roles/qdrant_docker/README.md) | Deploys Qdrant with Docker Compose. | Debian 12, Debian 13, Ubuntu 22.04, Ubuntu 24.04 |
+
+Systems are those that the role metadata declares or a Molecule scenario runs.
 
 The filter `jacobpevans.qdrant.qdrant_jwt` signs a token that reaches only the collections it names.
 
@@ -59,6 +61,6 @@ python -m pytest tests
 - Releases follow semantic versioning; see [CHANGELOG.md](CHANGELOG.md).
 - [Ansible collection contributor guide](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html)
 
-## Licence
+## License
 
 Apache-2.0

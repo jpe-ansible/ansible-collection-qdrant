@@ -11,11 +11,10 @@ description: >-
 license:
   - Apache-2.0
 dependencies:
-  community.docker: "*"
-  community.hashi_vault: "*"
+  community.docker: ">=5.4.2"
+  community.hashi_vault: ">=7.1.0"
 tags:
   - application
-  - ansible
   - qdrant
   - database
   - docker
@@ -47,3 +46,6 @@ build_ignore:
   - tests
   - docs
   - .config
+  - .gitignore
+  - VERSION
+  - requirements*
