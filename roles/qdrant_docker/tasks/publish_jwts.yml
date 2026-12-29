@@ -43,6 +43,7 @@
       {{ qdrant_docker_api_key | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_untrusted_access) }}
     qdrant_docker_memory_mcp_jwt: >-
       {{ qdrant_docker_api_key | jacobpevans.qdrant.qdrant_jwt(qdrant_docker_memory_mcp_access) }}
+  # The tasks that only report a reason, without a secret, turn this off.
   no_log: true
   block:
     - name: Log in with the converge identity
@@ -76,6 +77,7 @@
         msg: >-
           Reading {{ qdrant_docker_untrusted_jwt_kv_mount }}/{{ qdrant_docker_untrusted_jwt_kv_path }}
           failed: {{ qdrant_docker_current.msg }}
+      no_log: false
       when:
         - qdrant_docker_publish_untrusted_jwt | bool
         - qdrant_docker_current.msg is defined
@@ -116,6 +118,7 @@
         msg: >-
           Reading {{ qdrant_docker_memory_mcp_jwt_kv_mount }}/{{ qdrant_docker_memory_mcp_jwt_kv_path }}
           failed for a reason other than a missing path.
+      no_log: false
       when:
         - qdrant_docker_publish_memory_mcp_jwt | bool
         - qdrant_docker_memory_mcp_current.msg is defined
@@ -150,6 +153,20 @@
       changed_when: false
       when: qdrant_docker_publish_memory_mcp_jwt | bool
 
+    # A check run writes nothing, so the stored token may still differ.
+    - name: Require the stored memory MCP token to be the minted one
+      ansible.builtin.assert:
+        that:
+          - qdrant_docker_memory_mcp_readback.secret[qdrant_docker_memory_mcp_jwt_field] == qdrant_docker_memory_mcp_jwt
+        fail_msg: >-
+          {{ qdrant_docker_memory_mcp_jwt_kv_mount }}/{{ qdrant_docker_memory_mcp_jwt_kv_path }}
+          does not return the token that was written.
+        quiet: true
+      no_log: false
+      when:
+        - qdrant_docker_publish_memory_mcp_jwt | bool
+        - not ansible_check_mode
+
     - name: Verify and publish the read-back token to later plays
       ansible.builtin.set_fact:
         qdrant_docker_memory_mcp_jwt: >-
@@ -181,4 +198,5 @@
     - name: Report a login token that was not revoked
       ansible.builtin.debug:
         msg: "Revoking the publish login token failed; it stays valid until its TTL expires."
+      no_log: false
       when: qdrant_docker_bao_revoke is failed
