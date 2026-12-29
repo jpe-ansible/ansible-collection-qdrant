@@ -162,6 +162,19 @@ def test_memory_mcp_scope_is_read_write_on_the_trusted_collection_only() -> None
     assert payload == {"access": [{"collection": TRUSTED, "access": "rw"}]}
 
 
+def test_memory_mcp_token_is_published_and_read_back_from_its_own_secret() -> None:
+    defaults = _defaults("qdrant_docker")
+    assert defaults["qdrant_docker_publish_memory_mcp_jwt"] is False
+    assert defaults["qdrant_docker_memory_mcp_jwt_kv_mount"] == "secret"
+    assert defaults["qdrant_docker_memory_mcp_jwt_kv_path"] == "ai/mcp/qdrant"
+    assert defaults["qdrant_docker_memory_mcp_jwt_field"] == "QDRANT_MEMORY_MCP_JWT"
+    publisher = (ROLES / "qdrant_docker" / "tasks" / "publish_jwts.yml").read_text()
+    assert publisher.count("community.hashi_vault.vault_login:") == 1
+    assert "community.hashi_vault.vault_kv2_write:" in publisher
+    assert "Read back the memory MCP token" in publisher
+    assert "delegate_facts: true" in publisher
+
+
 def test_untrusted_access_is_exactly_shared_read_and_scratch_write() -> None:
     assert _untrusted_access() == [
         {"collection": SHARED, "access": "r"},
