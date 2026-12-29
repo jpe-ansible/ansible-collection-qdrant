@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.3...0.3.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **qdrant_docker:** continue only on a readable container state and token ([#16](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/16)) ([8f94aca](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/8f94aca96bb5c70c39a907520248fa2b96bae721))
+
 ## [0.3.3](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.2...0.3.3) (2026-12-29)
 
 
