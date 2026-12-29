@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.2...0.3.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **galaxy:** ship only the files of the collection ([#14](https://github.com/jpe-ansible/ansible-collection-qdrant/issues/14)) ([7f925d1](https://github.com/jpe-ansible/ansible-collection-qdrant/commit/7f925d1f19380883c332d435fe281a3b699f5cd9))
+
 ## [0.3.2](https://github.com/jpe-ansible/ansible-collection-qdrant/compare/0.3.1...0.3.2) (2026-12-27)
 
 
